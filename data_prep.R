@@ -15,15 +15,19 @@ setwd(curr_dir)
 
 ## inputs
 #years
-begYEAR <- 1989
-endYEAR <- 1989
+begYEAR <- 2000
+endYEAR <- 2009
 #months
 begMONTH <- 8
 endMONTH <- 9
 
 #August only for testing purposes
-ssn_beg=rbind(c(8,1))
-ssn_end=rbind(c(8,31))
+#ssn_beg=rbind(c(8,1))
+#ssn_end=rbind(c(8,31))
+
+#August and September
+ssn_beg=rbind(c(8,1), c(9,1))
+ssn_end=rbind(c(8,31), c(9,30))
 
 #entire season August through September
 #ssn_beg=rbind(c(8,1))
@@ -215,8 +219,8 @@ rm(keep.cols)
 #write.csv(dat, file = "dat_with_dist.csv")
 #write.csv(tmpdat, file = "tmpdat.csv")
 
-#make_figs = 'no'
-make_figs <- 'yes'
+make_figs = 'no'
+#make_figs <- 'yes'
 
 ## ADD GEOMETRY TO DATASET AND MAKE INTO SF OBJECT
 #matrix of lat and long
@@ -336,9 +340,13 @@ spp3d <- array(dim = c(num_cells, max_survs + 1, num_ssn)) #create this and copy
 for (j in 1:num_spp) {
   print(spp[j])
   # generate 3d array to hold detections / non-detections. initialize 3d array
+  # array for P/A
   cmd <- paste(spp[j], "3d = spp3d", sep = "")
-  # print(cmd)
   eval(parse(text = cmd))
+  # array for NUMBER/counts
+  cmd <- paste(spp[j], "_N_3d = spp3d", sep = "")
+  eval(parse(text = cmd))
+
 }
 
 # 3d matrices for effort and jday, and any other detection covariates

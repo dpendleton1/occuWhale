@@ -157,6 +157,25 @@ for (i in 1:num_ssn){
   names(jday)[3:(num_season_ufids + 2)] <- season_ufids
   names(bft)[3:(num_season_ufids + 2)] <- season_ufids
 
+ # NA-out cells with no effort within jday, bft, other matricies
+  # then get indices, then ask jday matrix (includes geom) to NA-out row/col elements where the non-geom effort matrix has NAs. That NA's out the correct spots in jday matrix.
+  effort_drop = st_drop_geometry(effort) # remove geom from effort
+  effort_drop_NA = which(is.na(effort_drop), arr.ind = T) # get row and column indices where effort matrix = NA
+  effort_drop_NA[,2] = effort_drop_NA[,2]+1 # advance the column by one, to correct for the geom column present in matrices
+  effort_drop_NA_list[[i]] = effort_drop_NA # insert into a list object. do not delete - needed in spp section
+  #jday[effort_drop_NA_list[[i]]] = NA # use list element to NA-out elements of matrix
+  #bft[effort_drop_NA_list[[i]]] = NA # use list element to NA-out elements of matrix
+  #rm(effort_drop, effort_drop_NA) #do not delete effort_drop_NA_list[[]], as it is needed to NA-out cells in spp arrays below
+  
+  ## now we would like to know, for each site, how many repeat visits do we have within the season?
+  repeatVisits = st_drop_geometry(effort) #drop geom
+  repeatVisits = repeatVisits[,-1] #remove first column (grid_id)
+  repeatVisits[is.na(repeatVisits)] = 0 #change NA to zero
+  repeatVisits[repeatVisits>0] = 1 #change effort>0 to 1
+  repeatVisits = rowSums(repeatVisits) #sum number of visits to each site
+  print(repeatVisits)
+  reps[i,] = repeatVisits
+
   # fill 3d effort matrix
   cmd <- paste("effort3d[, , ",i,"] = as.matrix(st_drop_geometry(effort))", sep = "")
   print(cmd)
@@ -242,18 +261,8 @@ for (i in 1:num_ssn){
       print(cmd)
       eval(parse(text = cmd))
 
-      # Calculate the sum of NUMBER for each grid cell for this survey
-      cell_sums <- sapply(idx, function(cell_indices) {
-        if (length(cell_indices) == 0) {
-          0
-        } else {
-          sum(RIWH_season_survey$NUMBER[cell_indices], na.rm = TRUE) #MUST FIX NAME OF RIWH_SEASON_SURVEY SO IT'S GENERALIZED TO SPP[i]
-        }
-      })
-
       # Dynamically get the survey data frame for the current species (e.g., "RIWH_season_survey")
       survey_df <- get(paste0(spp[j], "_season_survey"))
-
       # Calculate the sum of NUMBER for each grid cell for this survey
       cell_sums <- sapply(idx, function(cell_indices) {
         if (length(cell_indices) == 0) {
@@ -263,7 +272,7 @@ for (i in 1:num_ssn){
         }
       })
 
-      # Assign into the grid sf object for survey k
+      # Assign cell_sums into the grid sf object for survey k
       cmd <- paste(
         spp[j], "_N_ssn", i, "_grid_sf[, k + 2] <- cell_sums",
         sep = ""
@@ -281,15 +290,26 @@ for (i in 1:num_ssn){
 
     # DO WE STILL NEED TO NA-OUT CELLS? NOW DETECTION COVARIATES ARE FIXED SO NAS ARE IN THE RIGHT SPOTS
     # NA-out grid cells that were not visited. If there is only one cell/polygon, this isn't necessary
-    cmd <- paste(spp[j], "_ssn", i, "_grid_sf[effort_drop_NA_list[[", i, "]]] = NA",
-      sep = "")
+    cmd <- paste(spp[j], "_ssn", i, "_grid_sf[effort_drop_NA_list[[", i, "]]] = NA", sep = "")
     print(cmd)
     eval(parse(text = cmd))
     spp_ssn_name <- paste(spp[j], "_ssn", i, "_grid_sf", sep = "") #generate variable name for easy deleting later
 
+    cmd <- paste(spp[j], "_N_ssn", i, "_grid_sf[effort_drop_NA_list[[", i, "]]] = NA", sep = "")
+    print(cmd)
+    eval(parse(text = cmd))
+    spp_ssn_name <- paste(spp[j], "_N_ssn", i, "_grid_sf", sep = "") #generate variable name for easy deleting later
+
+
     # add column names
     cmd <- paste("names(",
       spp[j], "_ssn", i, "_grid_sf)[3:(num_season_ufids+2)] = season_ufids",
+      sep = "")
+    print(cmd)
+    eval(parse(text = cmd))
+
+    cmd <- paste("names(",
+      spp[j], "_N_ssn", i, "_grid_sf)[3:(num_season_ufids+2)] = season_ufids",
       sep = "")
     print(cmd)
     eval(parse(text = cmd))
@@ -300,15 +320,21 @@ for (i in 1:num_ssn){
     print(cmd)
     eval(parse(text = cmd))
 
-    # remove unnecessary matrices
-    cmd <- paste("rm(",
-      #spp[j], ", ",
-      #spp[j], "_season_survey",
-      spp[j], 
-      "_season", ")", sep = "")
+    # RIWH_N_3d does not yet exist, but maybe it should
+    cmd <- paste(spp[j], "_N_3d[,,", i, "] = as.matrix(st_drop_geometry(", spp[j], "_N_ssn", i, "_grid_sf))",
+      sep = "")
     print(cmd)
     eval(parse(text = cmd))
+
+
+    # # remove unnecessary matrices
+    # cmd <- paste("rm(",
+    #   #spp[j], ", ",
+    #   #spp[j], "_season_survey",
+    #   spp[j], 
+    #   "_season", ")", sep = "")
+    # print(cmd)
+    # eval(parse(text = cmd))
   }
 
-  rm(tmpdat_sf_season, num_season_ufids)
 }
