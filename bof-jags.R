@@ -136,7 +136,7 @@ whale.mod <- function() {
 nc <- 3 #initset[1]
 n.adapt <- 5000 #initset[2]
 n.burn <- 5000 #initset[3]
-n.iter <- 20000 #initset[4]
+n.iter <- 10000 #initset[4]
 thin <- 1 #initset[5]
 
 parSelect = 'colext'

@@ -173,22 +173,22 @@ for (i in 1:num_ssn){
   repeatVisits[is.na(repeatVisits)] = 0 #change NA to zero
   repeatVisits[repeatVisits>0] = 1 #change effort>0 to 1
   repeatVisits = rowSums(repeatVisits) #sum number of visits to each site
-  print(repeatVisits)
+  #print(repeatVisits)
   reps[i,] = repeatVisits
 
   # fill 3d effort matrix
   cmd <- paste("effort3d[, , ",i,"] = as.matrix(st_drop_geometry(effort))", sep = "")
-  print(cmd)
+  #print(cmd)
   eval(parse(text = cmd))
 
   # fill 3d jday matrix
   cmd <- paste("jday3d[,,",i,"] = as.matrix(st_drop_geometry(jday))",sep = "")
-  print(cmd)
+  #print(cmd)
   eval(parse(text = cmd))
 
   # fill 3d bft matrix
   cmd <- paste("bft3d[,,", i, "] = as.matrix(st_drop_geometry(bft))", sep = "")
-  print(cmd)
+  #print(cmd)
   eval(parse(text = cmd))
 
   ### # optional: produce lists for each detection variable
@@ -210,29 +210,29 @@ for (i in 1:num_ssn){
     # example: HAPO = tmpdat_sf |> filter(SPECCODE == "HAPO")
     cmd <- paste(spp[j], "_season = tmpdat_sf_season |> filter(SPECCODE == '", spp[j], "')",
       sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
     # initialize sf object with grid cells for each species, by copying area_grid_sf
     # example: HAPO_grid_sf_ssn1 = area_grid_sf, note that it is season specific
     cmd <- paste(spp[j], "_ssn", i, "_grid_sf = area_grid_sf", sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
     # now make the same thing, but designated to hold NUMBER of animals in each sighting
     cmd <- paste(spp[j], "_N_ssn", i, "_grid_sf = area_grid_sf", sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
     # add columns to species grids so they have max_survs columns (plus columns for geom and grid_id)
     # example: HAPO_ssn1_grid_sf[,3:max_survs] = NA
     cmd <- paste(spp[j], "_ssn", i, "_grid_sf[,3:(max_survs+2)] = NA", sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
     # now do the same thing but for NUMBER of sightings
     cmd <- paste(spp[j], "_N_ssn", i, "_grid_sf[,3:(max_survs+2)] = NA", sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
 
@@ -244,13 +244,13 @@ for (i in 1:num_ssn){
       # example: HAPO_tmp = HAPO |> filter(FILEID == fids[j])
       cmd <- paste(spp[j], "_season_survey = ", spp[j], "_season |> filter(FILEID == '", season_ufids[k], "')",
         sep = "")
-      print(cmd)
+      #print(cmd)
       eval(parse(text = cmd))
 
       # within season[i] and survey[k], for spp[j], count number of SIGHTINGS (not number of ANIMALS) in each grid cell
       # example: HAPO_grid_sf$p116214 = lengths(st_intersects(area_grid_sf, HAPO_tmp))
       cmd = paste(spp[j], "_ssn", i, "_grid_sf[,k+2]", " = lengths(st_intersects(area_grid_sf,", spp[j], "_season_survey))", sep = "")
-      print(cmd)
+      #print(cmd)
       eval(parse(text = cmd))
 
       # within season[i] and survey[k], for spp[j], count number of ANIMALS (not number of SIGHTINGS) in each grid cell
@@ -258,7 +258,7 @@ for (i in 1:num_ssn){
       # 'idx' holds row numbers that have sightings within the cell/polygon
       # 'idx' is a sparse list with only one element, i.e. idx[[1]] = [2, 4, 1]
       cmd <- paste("idx = st_intersects(area_grid_sf,", spp[j], "_season_survey)", sep = "")
-      print(cmd)
+      #print(cmd)
       eval(parse(text = cmd))
 
       # Dynamically get the survey data frame for the current species (e.g., "RIWH_season_survey")
@@ -277,7 +277,7 @@ for (i in 1:num_ssn){
         spp[j], "_N_ssn", i, "_grid_sf[, k + 2] <- cell_sums",
         sep = ""
       )
-      print(cmd)
+      #print(cmd)
       eval(parse(text = cmd))
 
       # # remove _season_survey created at the top of this loop
@@ -291,12 +291,12 @@ for (i in 1:num_ssn){
     # DO WE STILL NEED TO NA-OUT CELLS? NOW DETECTION COVARIATES ARE FIXED SO NAS ARE IN THE RIGHT SPOTS
     # NA-out grid cells that were not visited. If there is only one cell/polygon, this isn't necessary
     cmd <- paste(spp[j], "_ssn", i, "_grid_sf[effort_drop_NA_list[[", i, "]]] = NA", sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
     spp_ssn_name <- paste(spp[j], "_ssn", i, "_grid_sf", sep = "") #generate variable name for easy deleting later
 
     cmd <- paste(spp[j], "_N_ssn", i, "_grid_sf[effort_drop_NA_list[[", i, "]]] = NA", sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
     spp_ssn_name <- paste(spp[j], "_N_ssn", i, "_grid_sf", sep = "") #generate variable name for easy deleting later
 
@@ -305,25 +305,25 @@ for (i in 1:num_ssn){
     cmd <- paste("names(",
       spp[j], "_ssn", i, "_grid_sf)[3:(num_season_ufids+2)] = season_ufids",
       sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
     cmd <- paste("names(",
       spp[j], "_N_ssn", i, "_grid_sf)[3:(num_season_ufids+2)] = season_ufids",
       sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
     # fill 3d species matrix from the species list
     cmd <- paste(spp[j], "3d[,,", i, "] = as.matrix(st_drop_geometry(", spp[j], "_ssn", i, "_grid_sf))",
       sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
     # RIWH_N_3d does not yet exist, but maybe it should
     cmd <- paste(spp[j], "_N_3d[,,", i, "] = as.matrix(st_drop_geometry(", spp[j], "_N_ssn", i, "_grid_sf))",
       sep = "")
-    print(cmd)
+    #print(cmd)
     eval(parse(text = cmd))
 
 
